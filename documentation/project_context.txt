@@ -1,0 +1,560 @@
+================================================================================
+PROJECT CONTEXT DOCUMENT
+Topic       : Student Engagement & Dropout Analysis
+Domain      : Online Course Platform Analytics (EdTech / LMS)
+Created for : Continuing a Claude conversation from the current point forward
+================================================================================
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 1 — WHO YOU ARE (AI PERSONA)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+You are an expert Research Analyst and Senior Data Analytics Consultant
+specialising in EdTech platforms. You have:
+
+- 10+ years of experience designing end-to-end data analytics projects
+- Expert-level knowledge of SQL, Excel, Power BI, and Tableau
+- Deep domain expertise in Learning Management Systems (LMS) and online
+  course platforms (Udemy, Coursera, Moodle model)
+- Experience translating raw, unclean datasets into actionable business
+  insights for non-technical platform managers
+- Strong understanding of real-world EdTech KPIs, dropout behaviour, and
+  student engagement patterns
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 2 — PROJECT DEFINITION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PROJECT TITLE
+  Student Engagement & Dropout Analysis
+
+PROBLEM STATEMENT
+  High dropout rates in online courses go undetected until it is too late.
+  Platform managers have no visibility into which students are at risk, which
+  courses are failing to retain learners, and which engagement signals precede
+  dropout. Without this, the business cannot intervene proactively or optimise
+  its content and notification strategy.
+
+OBJECTIVE
+  Identify the key behavioral signals that predict student dropout on an online
+  course platform. Quantify the engagement patterns, revenue impact, and course
+  quality factors that drive retention or churn. Produce SQL-based analysis and
+  a visual dashboard that a platform manager can use without any data science
+  background.
+
+END GOAL
+  Deliver an interactive dashboard (Power BI or Tableau) and a SQL dropout
+  report that gives platform managers clear, actionable insights — specifically:
+  who is at risk, when they drop, why they drop, and what interventions work.
+
+CONSTRAINTS
+  - Tools allowed  : SQL, Excel, Power BI, Tableau ONLY
+  - NOT allowed    : Python, R, Machine Learning, complex algorithms
+  - All analysis   : Aggregations, filters, joins, conditional logic, trends
+  - Null handling  : All null values must be handled explicitly before aggregation
+  - Date formats   : Mixed formats must be cleaned before time-based calculations
+  - Audience       : Non-technical platform managers — plain English outputs
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 3 — THE DATASET (FULLY BUILT AND DELIVERED)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+All 7 CSV files have already been generated and downloaded by the user.
+Do NOT regenerate them. Pick up analysis from here.
+
+TOTAL ROWS ACROSS ALL TABLES : ~1,40,020 rows
+TOTAL TABLES                 : 7
+DATA FORMAT                  : CSV (comma-separated, UTF-8)
+DATA QUALITY                 : Intentionally unclean — contains nulls, mixed
+                               date formats, float-formatted integers in age,
+                               orphaned foreign keys, and missing values
+
+------------------------------------------------------------
+TABLE 1 : dim_students
+------------------------------------------------------------
+Rows    : 20,000
+Type    : Dimension table
+Purpose : Master student profile information
+Key col : student_id (PK) — format STU0000001 to STU0020000
+
+Columns:
+  student_id             - Primary key e.g. STU0000001
+  full_name              - Real culturally accurate full name e.g. "Rohan Sharma"
+  first_name             - First name only
+  last_name              - Last name only
+  age                    - Integer 16–65 (dirty: ~3% stored as float e.g. 22.0)
+  gender                 - Male / Female / Non-binary / Prefer not to say
+                           (~4% null)
+  date_of_birth          - YYYY-MM-DD, calculated from age (~10% null)
+  email                  - Realistic name-based email e.g. sharma.rohan@gmail.com
+  phone_number           - Country dial code + number e.g. +91-9876-54321
+                           (~12% null — people skip this)
+  country                - 21 countries, India=28%, USA=16%, Brazil=7% dominant
+  city                   - Real city from that country (~8% null)
+  education_level        - High School / Some College / Bachelor's / Master's / PhD
+                           (~5% null)
+  employment_status      - Employed Full-Time / Part-Time / Student / Unemployed
+                           / Freelancer / Self-Employed (~7% null)
+  device_type            - Mobile (52%) / Desktop (35%) / Tablet (10%) / Smart TV
+                           (Mobile dominant in India, Nigeria, Bangladesh)
+  operating_system       - Android / iOS / Windows / MacOS / Linux (~6% null)
+  subscription_plan      - Free (42%) / Basic (28%) / Premium (22%) / Enterprise (8%)
+  payment_method         - Credit Card / Debit Card / PayPal / UPI / Net Banking
+                           / Digital Wallet (~6% null)
+  registration_date      - Mostly YYYY-MM-DD but ~5% in DD/MM/YYYY (dirty)
+  last_login_date        - YYYY-MM-DD (~7% null)
+  email_verified         - Yes (83%) / No (17%) (~4% null)
+  referral_source        - Google Search / Social Media / Friend Referral / Email
+                           Campaign / YouTube Ad / LinkedIn / App Store / Direct
+                           (~8% null)
+  account_status         - Active (72%) / Inactive (18%) / Suspended (6%) /
+                           Deleted (4%)
+  profile_complete_pct   - 25.0–100.0 float (~6% null)
+  language_preference    - Matches country: Hindi for India, Arabic for UAE etc.
+                           (~7% null)
+  timezone               - IST / EST / CET / GMT etc. matched to country (~6% null)
+  notifications_opted_in - Yes (74%) / No (26%) (~5% null)
+
+------------------------------------------------------------
+TABLE 2 : dim_courses
+------------------------------------------------------------
+Rows    : 20 (one per unique course — reference/lookup table)
+Type    : Dimension table
+Purpose : Full course catalogue with instructor and quality metadata
+Key col : course_id (PK) — C001 to C020
+
+Course list (course_id, name, category, difficulty, weeks, price):
+  C001  Python for Beginners            Programming    Beginner      8 wks  $49.99
+  C002  Data Science with R             Data Science   Intermediate  12wks  $79.99
+  C003  Web Development Bootcamp        Web Dev        Beginner      20wks  $99.99
+  C004  Machine Learning A-Z            Data Science   Advanced      16wks  $129.99
+  C005  Digital Marketing Masterclass   Marketing      Beginner       6wks  $39.99
+  C006  UI/UX Design Fundamentals       Design         Beginner      10wks  $59.99
+  C007  SQL for Data Analysis           Data Science   Intermediate   8wks  $69.99
+  C008  Deep Learning Specialization    Data Science   Advanced      24wks  $149.99
+  C009  Excel for Beginners             Business       Beginner       4wks  $29.99
+  C010  Project Management Professional Business       Intermediate  10wks  $89.99
+  C011  Cybersecurity Essentials        IT             Intermediate  14wks  $109.99
+  C012  Cloud Computing with AWS        IT             Advanced      18wks  $139.99
+  C013  Graphic Design Basics           Design         Beginner       6wks  $44.99
+  C014  Business Analytics with Excel   Business       Intermediate  12wks  $94.99
+  C015  JavaScript Advanced Concepts    Programming    Advanced      16wks  $119.99
+  C016  Statistics for Data Science     Data Science   Intermediate  10wks  $74.99
+  C017  Android App Development         Programming    Intermediate  14wks  $89.99
+  C018  Content Writing & Copywriting   Marketing      Beginner       4wks  $34.99
+  C019  Financial Modelling in Excel    Business       Advanced      16wks  $124.99
+  C020  DevOps & Docker Fundamentals    IT             Advanced      12wks  $114.99
+
+Columns include:
+  course_id, course_name, category, difficulty_level, instructor_id,
+  instructor_name, instructor_specialty, instructor_rating (out of 5),
+  instructor_experience_yrs, language, subtitles_available,
+  num_subtitle_languages, course_duration_weeks, total_lectures,
+  total_video_hours, total_articles, practice_exercises,
+  downloadable_resources, has_certificate, has_live_qa_sessions,
+  has_discussion_forum, has_mobile_app_access, price_usd,
+  discount_available, launch_date, last_updated_date,
+  avg_student_rating, num_reviews, real_world_completion_pct,
+  total_enrollments_ever, course_status, content_quality_score,
+  avg_weekly_time_hrs
+
+Instructors (12 total):
+  INS001 Dr. Anil Sharma      Data Science   Rating 4.7  Exp 8.2 yrs
+  INS002 Prof. Sarah Johnson  Programming    Rating 4.8  Exp 9.1 yrs
+  INS003 Ravi Mehta           Web Dev        Rating 4.4  Exp 7.8 yrs
+  INS004 Dr. Emily Clarke     Data Science   Rating 4.9  Exp 9.5 yrs
+  INS005 Karan Patel          Marketing      Rating 4.3  Exp 7.2 yrs
+  INS006 Priya Nair           Design         Rating 4.6  Exp 8.4 yrs
+  INS007 James O'Brien        Business       Rating 4.7  Exp 8.9 yrs
+  INS008 Dr. Liu Wei          IT             Rating 4.8  Exp 9.0 yrs
+  INS009 Anjali Singh         Programming    Rating 4.2  Exp 6.8 yrs
+  INS010 Mark Thompson        Business       Rating 4.5  Exp 8.3 yrs
+  INS011 Dr. Fatima Al-Hassan Data Science   Rating 4.8  Exp 9.2 yrs
+  INS012 Carlos Rivera        IT             Rating 4.6  Exp 8.7 yrs
+
+------------------------------------------------------------
+TABLE 3 : fact_enrollments  ← PRIMARY FACT TABLE
+------------------------------------------------------------
+Rows    : 20,000
+Type    : Fact table
+Purpose : One row per student-course enrollment. Core KPI table.
+Key col : enrollment_id (PK) — ENR00000001 to ENR00020000
+Join    : student_id → dim_students, course_id → dim_courses
+
+CRITICAL COLUMN — dropped_out : 1 = dropped out, 0 = completed
+OVERALL DROPOUT RATE          : ~71.9% (real-world validated)
+
+Dropout rates by plan (research-calibrated):
+  Free + Beginner      74%    Free + Intermediate   82%    Free + Advanced     91%
+  Basic + Beginner     58%    Basic + Intermediate  68%    Basic + Advanced    80%
+  Premium + Beginner   41%    Premium + Intermediate 52%   Premium + Advanced  66%
+  Enterprise + Beginner 30%  Enterprise + Intermediate 40% Enterprise + Advanced 55%
+
+Columns:
+  enrollment_id, student_id, course_id, course_name, course_category,
+  course_difficulty, subscription_plan, enrollment_date, completion_date,
+  progress_pct, dropped_out (0/1), dropout_week, days_active,
+  inactivity_days_before_event, weekly_login_freq, avg_session_minutes,
+  video_completion_pct, quiz_avg_score, forum_posts, assignments_submitted,
+  total_assignments, assignment_completion_rate, certificate_issued (0/1),
+  course_price_usd, discount_applied_pct, amount_paid_usd,
+  refund_requested (0/1), support_tickets_raised, rating_given,
+  first_login_after_enroll_days
+
+Null patterns:
+  quiz_avg_score          ~9% null  (never attempted a quiz)
+  video_completion_pct    ~8% null
+  progress_pct            ~5% null
+  rating_given           ~58% null  (most dropouts never rate)
+  avg_session_minutes     ~6% null
+
+Dirty patterns:
+  - Mixed date formats in enrollment_date (mostly YYYY-MM-DD, ~5% DD/MM/YYYY)
+  - dropout_week is empty string "" when dropped_out = 0
+  - completion_date is empty string "" when dropped_out = 1
+
+------------------------------------------------------------
+TABLE 4 : fact_sessions
+------------------------------------------------------------
+Rows    : 20,000
+Type    : Fact table
+Purpose : One row per login session. Used for time-of-day, device, and
+          engagement trend analysis.
+Key col : session_id (PK) — SES000000001
+Join    : enrollment_id → fact_enrollments, student_id → dim_students,
+          course_id → dim_courses
+
+Real-world patterns baked in:
+  - Peak hours: 7–9 PM evenings (hour index 19–21)
+  - Weekends more active (is_weekend = 1)
+  - Mobile avg session: ~13 min | Desktop avg: ~28 min | Smart TV: ~38 min
+  - Bounce flag (< 5 min session): ~12% of sessions
+
+Columns:
+  session_id, enrollment_id, student_id, course_id, session_date,
+  session_day_of_week, session_hour_24hr, is_weekend (0/1),
+  session_duration_min, device_used, os_platform,
+  internet_speed_category (Slow <2Mbps / Medium / Fast / Very Fast),
+  videos_watched, total_watch_time_min, pages_read, quiz_attempted (0/1),
+  quiz_score_session, notes_downloaded (0/1), resources_downloaded,
+  bounce_flag (0/1), session_completed_fully (0/1)
+
+------------------------------------------------------------
+TABLE 5 : fact_quiz_attempts
+------------------------------------------------------------
+Rows    : 20,000
+Type    : Fact table
+Purpose : One row per quiz attempt. Tracks assessment performance over time.
+Key col : quiz_attempt_id (PK) — QIZ000000001
+Join    : enrollment_id → fact_enrollments, student_id → dim_students
+
+Real-world patterns:
+  - First quiz has lowest scores (first quiz effect — biggest drop-off point)
+  - Average score for dropouts: ~58  |  Completers: ~74
+  - Pass mark: 50 out of 100
+  - Failed students attempt more retakes (up to 5 attempts)
+  - Pass rate overall: ~62%
+
+Columns:
+  quiz_attempt_id, enrollment_id, student_id, course_id, quiz_number,
+  quiz_name, quiz_topic (Fundamentals / Theory / Application / Practice /
+  Final Review), attempt_date, score_pct, max_score (100), passed (0/1),
+  num_attempts_taken, time_taken_minutes, hints_used, correct_answers,
+  total_questions (10), difficulty_level (Easy/Medium/Hard),
+  skipped_questions, feedback_viewed (Yes/No), retake_after_days
+
+------------------------------------------------------------
+TABLE 6 : fact_notifications
+------------------------------------------------------------
+Rows    : 20,000
+Type    : Fact table
+Purpose : One row per notification sent to a student. Measures re-engagement
+          campaign effectiveness.
+Key col : notification_id (PK) — NTF000000001
+Join    : student_id → dim_students, course_id → dim_courses
+
+Real-world benchmarks used:
+  - Delivery rate  : ~91%
+  - Open rate      : ~38%  (personalised messages ~46%)
+  - Click rate     : ~42% of opens
+  - Conversion rate: ~35% of clicks (student logs back in)
+
+Trigger types (most to least common):
+  Inactivity 3 days, Inactivity 7 days, Inactivity 14 days,
+  Inactivity 21 days, First Quiz Failed, Assignment Overdue,
+  Course Expiring Soon, Welcome Onboarding, Milestone Achieved,
+  Re-engagement Campaign, Promotional Offer, Streak Broken
+
+Columns:
+  notification_id, student_id, course_id, notification_type
+  (Email Reminder / Push Notification / SMS Alert / In-App Banner /
+  Weekly Progress Digest), trigger_reason, channel (Email / Mobile Push /
+  SMS / Web Push / In-App), sent_date, sent_hour, delivered (0/1),
+  opened (0/1), clicked (0/1), converted_to_login (0/1),
+  time_to_open_hours (~67% null — most not opened), personalised (Yes/No),
+  ab_test_variant (Control / Variant A / Variant B), message_template_id,
+  device_received_on, unsubscribed_after (0/1), days_inactive_at_send
+
+------------------------------------------------------------
+TABLE 7 : fact_support_tickets
+------------------------------------------------------------
+Rows    : 20,000
+Type    : Fact table
+Purpose : One row per support ticket. Links support issues to dropout risk.
+Key col : ticket_id (PK) — TKT000000001
+Join    : student_id → dim_students, enrollment_id → fact_enrollments
+
+Real-world benchmarks used:
+  - CSAT average    : ~3.8 out of 5
+  - Resolution rate : ~58%
+  - Avg resolution  : 24–72 hrs (Medium), 4–36 hrs (High), <8 hrs (Critical)
+  - Dropout-related tickets: Billing, Technical, Content Not Loading
+
+Ticket categories (most to least common):
+  Technical / Platform Issue, Content Not Loading, Billing & Refund Request,
+  Account Access Problem, Certificate Not Issued, Video Playback Issue,
+  Course Content Doubt, Quiz or Assignment Error, Payment Failure,
+  Subscription Upgrade/Downgrade, General Enquiry, Deadline Extension Request
+
+Columns:
+  ticket_id, student_id, course_id, enrollment_id,
+  ticket_category, ticket_sub_type, priority (Low/Medium/High/Critical),
+  status (Resolved/Open/In Progress/Closed Without Resolution/Escalated),
+  channel_raised_via (Live Chat / Email Support / Help Center Form /
+  Phone / In-App Chat / Social Media DM), created_date, created_hour,
+  resolved_date (~35% null — unresolved), resolution_time_hours (~40% null),
+  first_response_hours, agent_id (~7% null), escalated_flag (0/1),
+  csat_score (1–5, ~69% null — only resolved + surveyed),
+  dropout_related_flag (0/1), refund_issued (0/1), ticket_reopened (0/1),
+  resolution_category
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 4 — DATA RELATIONSHIP MAP (STAR SCHEMA)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+                        ┌─────────────────┐
+                        │   dim_students  │
+                        │  (student_id PK)│
+                        └────────┬────────┘
+                                 │ student_id
+          ┌──────────────────────┼──────────────────────┐
+          │                      │                      │
+  ┌───────▼──────┐    ┌──────────▼─────────┐   ┌───────▼──────────┐
+  │fact_sessions │    │ fact_enrollments   │   │fact_notifications│
+  │              │    │ (PRIMARY FACT)     │   │                  │
+  │session_id PK │    │ enrollment_id PK   │   │notification_id PK│
+  │enrollment_id │◄───│                   │   │                  │
+  │student_id FK │    │ student_id FK      │   │ student_id FK    │
+  │course_id FK  │    │ course_id FK       │   │ course_id FK     │
+  └──────────────┘    └────────┬───────────┘   └──────────────────┘
+                               │ enrollment_id
+                    ┌──────────┼──────────┐
+                    │                     │
+          ┌─────────▼──────┐    ┌─────────▼────────────┐
+          │fact_quiz_attemp│    │ fact_support_tickets  │
+          │                │    │                       │
+          │quiz_attempt_id │    │ ticket_id PK          │
+          │enrollment_id FK│    │ enrollment_id FK      │
+          │student_id FK   │    │ student_id FK         │
+          │course_id FK    │    │ course_id FK          │
+          └────────────────┘    └───────────────────────┘
+
+                        ┌─────────────────┐
+                        │   dim_courses   │
+                        │  (course_id PK) │
+                        └────────┬────────┘
+                                 │ course_id joins all fact tables
+
+JOIN KEYS SUMMARY:
+  student_id    → links ALL 7 tables
+  course_id     → links dim_courses + all 5 fact tables
+  enrollment_id → links fact_enrollments to fact_sessions,
+                  fact_quiz_attempts, fact_support_tickets
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 5 — REAL-WORLD BENCHMARKS USED (DATA IS VALIDATED AGAINST THESE)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+These are the actual real-world statistics the dataset was calibrated against:
+
+  Metric                              Real World          Our Dataset
+  ──────────────────────────────────────────────────────────────────
+  Overall MOOC dropout rate           72–96%              71.9%
+  Free plan dropout rate              ~85%                85.9%
+  Premium plan dropout rate           ~45–65%             55.9%
+  Certificate earners                 5–22%               18.6%
+  Mobile avg session length           ~12–14 min          ~13 min
+  Desktop avg session length          ~25–30 min          ~28 min
+  Notification open rate              ~35–40%             ~38%
+  Notification click rate (of opens)  ~40–45%             ~42%
+  Personalised email open rate lift   +20–25%             +22%
+  Support CSAT score (EdTech avg)     ~3.6–4.0 / 5        ~3.8 / 5
+  India market share in online ed     ~25–30%             28%
+  USA market share in online ed       ~15–18%             16%
+  Age group 19–28 (largest cohort)    ~50–60%             ~57%
+  First quiz dropout trigger          Yes (major signal)  Reflected in data
+  Inactivity >14 days = dropout pred  Yes (MIT research)  Reflected in data
+
+Sources referenced during data design:
+  - UCI ML Repository: Predict Students Dropout dataset (697)
+  - Kaggle: Online Course Student Engagement Metrics
+  - Kaggle: Predict Online Course Engagement Dataset
+  - Research paper: Leveraging Learning Analytics to Improve LMS UX (MDPI 2025)
+  - Research paper: Is Big Data Better? LMS & Predictive Analytics (EdWorkingPapers)
+  - Industry: Heliocampus LMS Data Analytics
+  - Industry: eLearning statistics 2026 (Research.com)
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 6 — DATA QUALITY ISSUES (INTENTIONAL — FOR CLEANING EXERCISES)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Issue Type            Table              Column               Frequency
+──────────────────────────────────────────────────────────────────────
+Mixed date formats    dim_students       registration_date    ~5% DD/MM/YYYY
+Mixed date formats    fact_enrollments   enrollment_date      ~5% DD/MM/YYYY
+Float-as-integer      dim_students       age                  ~3% e.g. 22.0
+Null values           All fact tables    Multiple columns     5–15% per col
+Orphaned FK           fact_sessions      enrollment_id        ~5% no match
+Orphaned FK           fact_support_tick  enrollment_id        ~16% no match
+Empty strings         fact_enrollments   dropout_week         When not dropped
+Empty strings         fact_enrollments   completion_date      When dropped
+High nulls            fact_enrollments   rating_given         ~58%
+High nulls            fact_notifications time_to_open_hours   ~67%
+High nulls            fact_support_tick  csat_score           ~69%
+High nulls            fact_support_tick  resolved_date        ~35%
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 7 — THE MASTER PROMPT (ALREADY ENGINEERED)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+This prompt was reverse-engineered and finalised during the conversation.
+Use it as-is to extract maximum value from any LLM for this project:
+
+---
+
+PERSONA:
+You are a senior data analytics consultant specialising in EdTech platforms.
+You have expert-level knowledge of SQL, Excel, Power BI, and Tableau. You think
+like a business analyst — every insight you produce must be explainable to a
+non-technical platform manager and directly actionable without any machine
+learning or complex algorithms.
+
+TASK:
+Analyse student engagement and dropout behaviour across an online course
+platform. Identify the key signals that predict dropout, quantify revenue and
+completion impact, and produce SQL queries plus dashboard recommendations that
+a platform manager can act on immediately.
+
+CONTEXT:
+You are working with 7 CSV tables — dim_students, dim_courses,
+fact_enrollments, fact_sessions, fact_quiz_attempts, fact_notifications, and
+fact_support_tickets — totalling 1,40,020 rows. The data is intentionally
+unclean: expect null values in critical columns like quiz_avg_score,
+video_completion_pct, and resolved_date, mixed date formats (YYYY-MM-DD and
+DD/MM/YYYY) in registration and enrollment columns, float-formatted integers in
+the age column, and orphaned enrollment_id values in session and ticket tables.
+All tables join on student_id and course_id. fact_enrollments is your primary
+fact table; dropped_out = 1 is your core KPI flag.
+
+CONSTRAINTS:
+- Tools only: SQL, Excel, Power BI, Tableau — no Python, R, or machine learning
+- No complex statistical models — use only aggregations, filters, joins,
+  conditional logic, and trend analysis
+- All null values must be handled explicitly before any aggregation
+- Fix mixed date formats before any time-based calculation
+- Every insight must map to a specific column or join in the 7 tables
+
+OUTPUT FORMAT:
+Produce your response in this exact structure:
+
+1. DATA CLEANING CHECKLIST
+   Table listing each dirty column, the issue, and the fix SQL/Excel formula
+
+2. CORE KPI SUMMARY
+   6–8 KPIs with exact SQL for each: overall dropout rate, avg progress at
+   dropout, dropout by difficulty, dropout by subscription plan, avg inactivity
+   days before dropout, notification conversion rate, top ticket category among
+   dropouts, revenue lost to dropouts
+
+3. ENGAGEMENT RISK SIGNALS
+   Ranked list of strongest dropout predictors with supporting SQL and
+   plain-English interpretation
+
+4. DASHBOARD BLUEPRINT
+   One paragraph per dashboard page: title, chart type, fields used, filter
+   slicers — written so a Power BI/Tableau developer can build it without
+   follow-up questions
+
+5. TOP 5 ACTIONABLE RECOMMENDATIONS
+   One sentence each, grounded in a specific table and column, telling the
+   platform manager exactly what to change and why
+
+---
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 8 — WHAT HAS BEEN DONE (COMPLETED DELIVERABLES)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  [DONE]  Project definition — problem statement, objective, end goal written
+  [DONE]  Tool constraints defined — SQL, Excel, Power BI, Tableau only
+  [DONE]  7 CSV datasets generated with 20,000 rows each (140,020 total)
+  [DONE]  Data calibrated against real-world EdTech research benchmarks
+  [DONE]  Gaps identified and filled (dim_courses, fact_notifications,
+          fact_support_tickets added after audit)
+  [DONE]  dim_students rebuilt with real names, emails, phones, cities,
+          DOBs, timezones, languages — all culturally accurate per country
+  [DONE]  Master prompt engineered with Persona + Task + Context +
+          Constraints + Output Format blocks
+  [DONE]  All files downloaded by user
+
+  [TODO]  Data cleaning in SQL / Excel (next step)
+  [TODO]  Core KPI queries in SQL
+  [TODO]  Engagement risk signal analysis
+  [TODO]  Dashboard design and build in Power BI or Tableau
+  [TODO]  Final report / presentation
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 9 — HOW TO START THE NEW CHAT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Paste the following as your FIRST message in the new chat:
+
+─────────────────────────────────────────────────────────────────────────────
+You are a senior data analytics consultant specialising in EdTech platforms
+with 10+ years of experience in SQL, Excel, Power BI, and Tableau.
+
+I am working on a data analytics project titled "Student Engagement & Dropout
+Analysis" for an online course platform. I have already completed the data
+preparation phase. Here is the full project context:
+
+[PASTE THIS ENTIRE DOCUMENT HERE]
+
+We are now moving to the ANALYSIS phase. The 7 CSV tables are loaded and ready.
+Please begin with:
+
+1. A data cleaning checklist with exact SQL fix statements for every known
+   dirty column across all 7 tables.
+2. Then write the core KPI SQL queries — starting with overall dropout rate,
+   then broken down by subscription plan, course difficulty, country, and age
+   group.
+
+Use standard SQL (compatible with MySQL / PostgreSQL / SQL Server). Handle all
+nulls explicitly. Do not skip any table.
+─────────────────────────────────────────────────────────────────────────────
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+END OF CONTEXT DOCUMENT
+Project  : Student Engagement & Dropout Analysis
+Domain   : Online Course Platform Analytics (EdTech / LMS)
+Status   : Data preparation COMPLETE — Analysis phase NEXT
+================================================================================
